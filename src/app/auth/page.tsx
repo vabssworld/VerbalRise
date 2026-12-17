@@ -141,12 +141,12 @@ function AuthPageInner() {
       setEmailDeliveryNotice(
         json.emailDelivery === "sent"
           ? `A 6-digit verification code and verification link were sent to ${json.email}.`
-          : `Email OTP provider is not configured on this server yet (RESEND_API_KEY missing). Check server configuration or test preview if enabled.`
+          : `Email OTP provider (RESEND_API_KEY / EMAIL_FROM) is not configured on this server yet, so no email was sent to your inbox. Use the temporary on-screen Email OTP shown below.`
       );
       setSmsDeliveryNotice(
         json.smsDelivery === "sent"
           ? `SMS OTP sent to ${json.phone}.`
-          : `SMS OTP gateway not configured yet — you can complete mobile OTP verification once SMS provider credentials are added.`
+          : `SMS OTP gateway (Twilio / SMS webhook) is not configured on this server yet, so no SMS was sent to your phone. Email verification alone unlocks sign-in, or use the on-screen Phone OTP below.`
       );
       setDevPreviewCodes({
         emailOtp: json.devEmailOtp,
@@ -217,6 +217,19 @@ function AuthPageInner() {
     if (!res.ok) {
       setError(json.error || "Could not resend OTP.");
       return;
+    }
+    if (purpose === "email_verify") {
+      setEmailDeliveryNotice(
+        json.deliveryStatus === "sent"
+          ? `A fresh 6-digit verification code and link were sent to ${target}.`
+          : `Email OTP delivery (Resend) is not configured on this server yet — use the temporary on-screen verification code below.`
+      );
+    } else {
+      setSmsDeliveryNotice(
+        json.deliveryStatus === "sent"
+          ? `Fresh SMS OTP sent to ${target}.`
+          : `SMS OTP gateway is not configured on this server yet — use the temporary on-screen verification code below.`
+      );
     }
     setDevPreviewCodes((prev) => ({
       ...prev,
@@ -620,13 +633,20 @@ function AuthPageInner() {
                   </div>
                 )}
 
-                {devPreviewCodes.emailOtp && (
-                  <div className="rounded-xl border border-[#F3DCBA] bg-[#FDF5E9] p-3 text-xs text-[#9A5810]">
-                    <strong>Local Dev Preview Only (Email/SMS unconfigured): </strong>
-                    Email OTP: <code className="font-mono">{devPreviewCodes.emailOtp}</code>
-                    {devPreviewCodes.phoneOtp && (
-                      <> · Phone OTP: <code className="font-mono">{devPreviewCodes.phoneOtp}</code></>
-                    )}
+                {(devPreviewCodes.emailOtp || devPreviewCodes.phoneOtp) && (
+                  <div className="rounded-xl border border-[#F3DCBA] bg-[#FDF5E9] p-3 text-xs text-[#9A5810] space-y-1">
+                    <p className="font-semibold">
+                      Temporary On-Screen Verification Code (Email/SMS provider not yet configured):
+                    </p>
+                    <p>
+                      {devPreviewCodes.emailOtp && (
+                        <>Email OTP: <code className="font-mono font-bold">{devPreviewCodes.emailOtp}</code></>
+                      )}
+                      {devPreviewCodes.emailOtp && devPreviewCodes.phoneOtp && " · "}
+                      {devPreviewCodes.phoneOtp && (
+                        <>Phone OTP: <code className="font-mono font-bold">{devPreviewCodes.phoneOtp}</code></>
+                      )}
+                    </p>
                   </div>
                 )}
 
