@@ -1,68 +1,135 @@
 import { PricingPlan } from "@/types/verbalrise";
 
+export interface CanonicalPlanDefinition {
+  id: string;
+  name: string;
+  tier: "free" | "student_premium" | "professional_premium";
+  priceInr: number;
+  durationDays: number;
+  summary: string;
+  features: string[];
+  limits: {
+    dailyTextSessions: number;
+    monthlyVoiceAnalyses: number;
+    advancedVoiceAnalysis: boolean;
+    proScenarios: boolean;
+    proAnalytics: boolean;
+    priorityEvents: boolean;
+  };
+  highlighted: boolean;
+  active: boolean;
+}
+
 /**
- * Editable pilot demonstration pricing configuration.
- * Keep all plan pricing & benefits in this single source of truth.
+ * Pure client-safe single source of truth for subscription plan defaults.
+ * Seeded cleanly into Postgres `subscription_plans` on bootstrap and editable
+ * by the platform owner via /admin.
  */
+export const CANONICAL_PLANS: CanonicalPlanDefinition[] = [
+  {
+    id: "free",
+    name: "Free",
+    tier: "free",
+    priceInr: 0,
+    durationDays: 3650,
+    summary:
+      "Start with core communication drills, limited AI practice sessions, and city meetup discovery.",
+    features: [
+      "Basic communication practice",
+      "Limited AI conversation sessions (3/day)",
+      "Limited basic coaching feedback",
+      "Basic voice delivery check (2/month)",
+      "Basic communication scenarios & starter progress",
+    ],
+    limits: {
+      dailyTextSessions: 3,
+      monthlyVoiceAnalyses: 2,
+      advancedVoiceAnalysis: false,
+      proScenarios: false,
+      proAnalytics: false,
+      priorityEvents: false,
+    },
+    highlighted: false,
+    active: true,
+  },
+  {
+    id: "student-premium",
+    name: "Student Premium",
+    tier: "student_premium",
+    priceInr: 199,
+    durationDays: 30,
+    summary:
+      "Built for college students preparing for placements, group discussions, vivas, and stage confidence.",
+    features: [
+      "Extensive AI conversation practice (25/day)",
+      "Interview simulations & group discussion labs",
+      "Presentation rehearsal & personalised AI feedback",
+      "Advanced voice-delivery analysis (30/month) + attempt comparison",
+      "Speaking confidence development indicators & personal dashboard",
+      "Guided real-world speaking missions & premium challenges",
+    ],
+    limits: {
+      dailyTextSessions: 25,
+      monthlyVoiceAnalyses: 30,
+      advancedVoiceAnalysis: true,
+      proScenarios: false,
+      proAnalytics: false,
+      priorityEvents: true,
+    },
+    highlighted: true,
+    active: true,
+  },
+  {
+    id: "professional-premium",
+    name: "Professional Premium",
+    tier: "professional_premium",
+    priceInr: 399,
+    durationDays: 30,
+    summary:
+      "Complete communication acceleration for graduates and working professionals across workplace & leadership moments.",
+    features: [
+      "All Student Premium features included",
+      "Professional communication & workplace meeting simulations",
+      "Business communication & advanced interview preparation",
+      "Leadership & assertiveness exercises",
+      "Professional presentation training",
+      "Advanced progress analytics & professional roadmap",
+      "Unlimited AI text sessions & unlimited voice-delivery analyses",
+    ],
+    limits: {
+      dailyTextSessions: 500,
+      monthlyVoiceAnalyses: 500,
+      advancedVoiceAnalysis: true,
+      proScenarios: true,
+      proAnalytics: true,
+      priorityEvents: true,
+    },
+    highlighted: false,
+    active: true,
+  },
+];
+
 export const PRICING_PILOT_NOTICE =
-  "Proposed pilot prices for early evaluation only. Selecting a plan in demo mode saves your preference locally — no payment is charged.";
+  "Membership plans unlock strictly upon verified UPI or gateway payment settlement.";
 
 export const PRICING_PLANS: PricingPlan[] = [
   {
     id: "free",
     name: "Starter Practice",
     tier: "Free",
-    durationLabel: "Always free in pilot",
+    durationLabel: "Always free",
     priceINR: 0,
     summary: "Explore guided simulations, core missions, and city meetup discovery.",
-    features: [
-      "Selected daily simulation scenarios",
-      "Core real-world personal growth missions",
-      "Basic progress & reflection log",
-      "Community prompt discovery & meetup voting",
-    ],
-  },
-  {
-    id: "pass-7",
-    name: "7-Day Sprint Pass",
-    tier: "Premium",
-    durationLabel: "7 days",
-    priceINR: 99,
-    summary: "Focused preparation ahead of placements, vivas, or key presentations.",
-    features: [
-      "Personalised 7-day sprint plan",
-      "Full library of 12+ interactive simulations",
-      "Extended multi-dimension coaching feedback",
-      "Priority mission progression & detailed insights",
-    ],
-  },
-  {
-    id: "pass-10",
-    name: "10-Day Growth Pass",
-    tier: "Premium",
-    durationLabel: "10 days",
-    priceINR: 149,
-    summary: "Build repeatable speaking habits across campus and workplace scenarios.",
-    highlighted: true,
-    features: [
-      "Personalised 10-day adaptive growth roadmap",
-      "All practice categories including spontaneous Q&A",
-      "Extended structure & specificity breakdowns",
-      "Full mission & reflection analytics",
-    ],
+    features: CANONICAL_PLANS[0].features,
   },
   {
     id: "pass-30",
-    name: "Monthly Presence Pass",
+    name: "Student Premium",
     tier: "Premium",
     durationLabel: "30 days",
-    priceINR: 249,
-    summary: "Complete 30-day cycle uniting daily drills, real-world missions, and cohort practice.",
-    features: [
-      "Personalised 30-day growth roadmap",
-      "Unlimited simulations across all difficulty tiers",
-      "Full coaching breakdown & stronger-response models",
-      "Extended skill progress reports & priority meetup access",
-    ],
+    priceINR: 199,
+    summary: CANONICAL_PLANS[1].summary,
+    highlighted: true,
+    features: CANONICAL_PLANS[1].features,
   },
 ];

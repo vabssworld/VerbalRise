@@ -80,9 +80,9 @@ export default function CommunityPage() {
     },
   ].sort((a, b) => b.points - a.points);
 
-  function handleSubmitPost(e: React.FormEvent) {
+  async function handleSubmitPost(e: React.FormEvent) {
     e.preventDefault();
-    const res = submitCommunityPost({
+    const res = await submitCommunityPost({
       promptId: selectedPrompt.id,
       groupId: selectedPrompt.groupId,
       content: responseText,

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Clock, Search, Sparkles } from "lucide-react";
 import { PracticeSimulator } from "@/components/practice/practice-simulator";
+import { VoicePracticeStudio } from "@/components/voice/voice-practice-studio";
 import { useApp } from "@/components/providers/app-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -68,11 +69,14 @@ function PracticeArenaInner() {
 
   if (activeScenario) {
     return (
-      <PracticeSimulator
-        key={activeScenario.id}
-        scenario={activeScenario}
-        onExit={closeScenario}
-      />
+      <div className="space-y-6">
+        <PracticeSimulator
+          key={activeScenario.id}
+          scenario={activeScenario}
+          onExit={closeScenario}
+        />
+        <VoicePracticeStudio scenario={activeScenario} />
+      </div>
     );
   }
 

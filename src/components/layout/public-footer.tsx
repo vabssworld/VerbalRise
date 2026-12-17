@@ -77,12 +77,22 @@ export function PublicFooter() {
               </li>
               <li>
                 <Link href="/pricing" className="hover:text-[#122138]">
-                  Pilot Pricing
+                  Plans &amp; Pricing
                 </Link>
               </li>
               <li>
                 <Link href="/auth" className="hover:text-[#122138]">
-                  Demo Sign In / Profiles
+                  Sign In / Register
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="hover:text-[#122138]">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-[#122138]">
+                  Terms of Service
                 </Link>
               </li>
             </ul>
@@ -91,8 +101,7 @@ export function PublicFooter() {
 
         <div className="mt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-[#E6E0D4] pt-6 text-xs text-[#69778B]">
           <p>
-            VerbalRise MVP Prototype • All demo profiles, votes, and bookings stay
-            stored locally in your browser.
+            VerbalRise • Personalised communication development, AI voice delivery coaching, and local cohort meetups.
           </p>
           <p>Built for real practice, honest feedback, and human connection.</p>
         </div>

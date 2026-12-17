@@ -1,98 +1,56 @@
-# VerbalRise — From practice to presence.
+# VerbalRise — From Practice to Presence
 
-VerbalRise is a personalised confidence, communication, and real-world personal growth web application designed for college students (18–24), fresh graduates, early-career professionals, and institutional campus partners.
+Production-ready personalised communication, voice delivery coaching, real-world mission, and cohort community platform built for college students and early-career professionals.
 
-Instead of passive speaking tips, VerbalRise connects a continuous loop:
-**Discover → Practise → Improve → Apply → Connect**.
+## Core Capabilities
 
----
+- **Verified User Authentication & Security**: Full name, email, and mobile registration with Terms/Privacy acceptance, cryptographic scrypt password hashing, HMAC-signed HTTP-only sessions, email/mobile OTP & link verification, duplicate verified-account blocking, email or verified-mobile login, password reset, per-IP and per-account rate limiting, and session revocation ("Log out all active sessions").
+- **Private Owner Admin Portal (`/admin`)**: Separate TOTP 2FA-protected administration console isolated from regular user navigation (`role === "owner"` + RFC 6238 Authenticator verification). Initialized securely once at `/admin/setup` using server-side `OWNER_BOOTSTRAP_TOKEN` (no hardcoded passwords). Includes User Management, Payment & Manual UPI Reconciliation, MRR & Registration Analytics, Dynamic Plan Price/Quota Editor, Event & Cohort Creation, Chat Moderation Queue, Owner Notification Inbox, and Security Audit Logs.
+- **Subscriptions & Honest UPI + Webhook Payments (`/pricing`, `/checkout`)**:
+  - **Free (₹0)**, **Student Premium (₹199/month)**, and **Professional Premium (₹399/month)** enforced strictly server-side with side-by-side comparison table.
+  - Uses official UPI ID (`vaibhaavibhanuse14@oksbi`) and preserved QR asset (`public/images/upi-qr.jpg`) during checkout only (owner contact details never appear on public user pages).
+  - Submitting a UTR reference transitions orders to `pending_verification` — premium unlocks strictly upon owner verification or signed Razorpay webhook confirmation.
+- **AI Voice Delivery Studio (`/app/practice`)**: Explicit user-triggered microphone permission flow with blocked-permission recovery guidance and seamless text-practice fallback. Captures Web Audio API telemetry (pace WPM, pauses, RMS volume consistency, pitch contour range, filler control) + AI Gateway/Gemini delivery feedback across 11 parameters, attempt-over-attempt progress comparison, private Vercel Blob storage, and permanent audio deletion controls.
+- **Location-Based Events, Workshops & Automatic Group Chats (`/app/events`, `/app/workshops`)**: Searchable India city directory + interactive coordinate map view + optional near-me geolocation sorting, atomic PostgreSQL capacity enforcement, automatic waiting list promotion, and **single-room automatic event group chat** (SSE realtime updates, display-name-only participant privacy, organizer announcements, report & block controls).
+- **Personal Growth & Insights (`/onboarding`, `/app/dashboard`, `/app/missions`, `/app/progress`, `/app/settings`)**: Multi-step onboarding generating tailored 7/10/30-day plans, interactive multi-turn simulations across 9 categories, 10 adaptive real-world missions, evidence-backed progress charts, JSON export, notification preferences, and account deletion requests.
 
-## Key Features
+## Tech Stack
 
-- **Public Editorial Landing Page (`/`)**: Interactive Hero Journey preview (`Practice → Feedback → Real-world Action → Growth`), problem scenarios, 5-step VerbalRise method, live interface previews, featured practice scenarios, missions, city meetups, workshops, college partnerships, pilot pricing, and FAQ.
-- **Local Profile & Demo Entry (`/auth`)**: Create local browser profiles, switch between saved profiles without insecure password storage, or jump straight into a pre-seeded sample workspace (`Aarav Verma — Sample Profile`).
-- **5-Step Personalised Onboarding (`/onboarding`)**: Collects learner profile, multi-select growth goals, friction areas, baseline comfort slider (1–10), daily time budget, learning style, and commitment duration (`7`, `10`, or `30` days) to dynamically generate a distinct personalised roadmap.
-- **User Dashboard (`/app/dashboard`)**: Collapsible desktop sidebar, mobile drawer, today's recommended simulation + mission, multi-day roadmap progress, weekly consistency, streak calculation, practice history, upcoming workshop bookings, local meetup progress, and community activity.
-- **Interactive Practice Arena (`/app/practice`)**:
-  - 12 multi-turn scenarios spanning all 9 core communication categories (`Interviews`, `Public Speaking`, `Everyday Conversations`, `Classroom and Group Discussions`, `Assertiveness`, `Leadership`, `Networking`, `Negotiation and Conflict Resolution`, `Spontaneous Questions`) across Beginner / Intermediate / Advanced levels.
-  - Adaptive partner responses that react directly to the length, vagueness, questions, and concrete specifics in what the user writes.
-  - Optional browser speech-to-text (`Web Speech API`) activated strictly on user action, with editable transcript and seamless manual fallback.
-  - Deterministic rule-based coaching breakdown (`Demo Rule-Based Coach`) scoring Clarity, Structure, Relevance, and Specificity via `/api/coach`.
-- **Personal Growth Missions (`/app/missions`)**: 10 real-world missions with daily & weekly adaptive challenges, completion criteria checkboxes, and mandatory reflection entries (>=20 characters) before XP is awarded.
-- **Community & Peer Challenges (`/app/community`)**: Weekly prompt submissions, 4 sample peer cohorts, constructive reaction tags (`Helpful`, `Clear structure`, `Relatable`), and clearly tagged sample cohort leaderboard.
-- **City Meetups & Demand Voting (`/app/events`)**: Multi-city discovery starting with Bengaluru, duplicate-safe vote/unvote toggles, progress bars toward interest thresholds, status shifts when thresholds are met, and a custom meetup proposal form.
-- **Workshops, Simulated Bookings & VR Pilot Preview (`/app/workshops`)**: 6 curated workshops, capacity-enforced session selection, 3-step simulated booking modal, `My Activities` tab, and an honest preview of planned partner-enabled campus VR sessions.
-- **Progress & Insights (`/app/progress`)**: Metrics derived exclusively from stored session logs and reflections, 7-day activity chart, skill-wise breakdowns, and explicit separation of self-reported confidence from measured text signals.
-- **Pricing (`/pricing`) & Institutional Partnerships (`/for-colleges`)**: Editable single-source pilot pricing (`Free`, `₹99`, `₹149`, `₹249`) and validated college enquiry submission stored locally.
-- **Settings & Portability (`/app/settings`)**: Editable profile and goals (regenerating the roadmap), notification/privacy toggles, JSON progress export, and demo data reset.
+- **Framework**: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4
+- **Database**: PostgreSQL with Drizzle ORM (`drizzle-orm/node-postgres` + `pg`) and `@electric-sql/pglite` for real-SQL automated integration testing
+- **Storage**: Vercel Blob (`access: "private"`) for consented voice recordings
+- **AI**: Vercel AI SDK (`ai`) + Vercel AI Gateway (`google/gemini-2.5-flash`) with Gemini direct & deterministic rule-based acoustic fallback
+- **Security & Infra**: Upstash Redis rate limiting (with Postgres sliding-window fallback), `otpauth` RFC 6238 TOTP 2FA, Resend email notifications
 
----
+## Environment Variables
 
-## Technology Stack
+Configure these privately in `.env.local` for local development or Vercel Project Settings → Environment Variables:
 
-- **Framework:** Next.js 16 (App Router, TypeScript)
-- **Styling:** Tailwind CSS v4 + locally bundled `@fontsource-variable` typography (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono`)
-- **UI Primitives & Icons:** Radix UI (`Dialog`, `Tabs`, `Slider`), `lucide-react`
-- **Validation:** `zod`
-- **Testing:** `vitest`
+- `DATABASE_URL` — PostgreSQL connection string (e.g., Neon Postgres from Vercel Marketplace)
+- `AUTH_SECRET` — Minimum 16+ random characters for HMAC session signing & TOTP encryption
+- `APP_URL` — Canonical deployment URL (`https://verbalrise.vercel.app`)
+- `OWNER_EMAIL` — Owner admin account email
+- `OWNER_PHONE` — Owner admin contact number
+- `OWNER_BOOTSTRAP_TOKEN` — Private one-time token required at `/admin/setup` (or `OWNER_INITIAL_PASSWORD`)
+- `BLOB_READ_WRITE_TOKEN` — Private Vercel Blob storage token
+- `AI_GATEWAY_API_KEY` or `VERCEL_OIDC_TOKEN` / `GEMINI_API_KEY` — AI coaching & voice delivery model access
+- `RESEND_API_KEY` & `EMAIL_FROM` — Email verification OTPs, billing updates, and owner alerts
+- `SMS_OTP_WEBHOOK_URL` or `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM_NUMBER` — Optional SMS OTP delivery
+- `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` — Optional distributed Redis rate limiting
+- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` — Optional live payment gateway alongside UPI QR
 
----
-
-## Setup Instructions
+## Development & Verification Commands
 
 ```bash
-# 1. Navigate into the project directory
-cd verbalrise
-
-# 2. Install dependencies
-npm install
-
-# 3. Optional: copy environment template if adding server credentials later
-cp .env.example .env.local
+npm run dev
+npm run typecheck
+npm run test
+npm run lint
+npm run build
 ```
 
-### Commands
+Push Drizzle schema to Postgres:
 
-- **Run development server:**
-  ```bash
-  npm run dev
-  ```
-- **Run unit tests:**
-  ```bash
-  npm run test
-  ```
-- **Run TypeScript & lint checks:**
-  ```bash
-  npm run typecheck
-  npm run lint
-  ```
-- **Build for production:**
-  ```bash
-  npm run build
-  ```
-- **Start production server:**
-  ```bash
-  npm run start
-  ```
-
-*(Note: `scripts/run-next.mjs` automatically checks whether native `@next/swc` bindings are allowed by Windows Application Control and seamlessly switches to `--webpack` with `@next/swc-wasm-nodejs` if native `.node` binaries are blocked.)*
-
----
-
-## Demo-Mode Limitations
-
-- **Local Persistence Only:** Profiles, plans, practice transcripts, mission reflections, meetup votes, simulated workshop bookings, and college enquiries are persisted in `localStorage` (`verbalrise_state_v1`). Clearing browser site data resets them.
-- **Deterministic Rule-Based Coach:** Without a server-side `OPENAI_API_KEY` or `GEMINI_API_KEY`, coaching scores evaluate observable textual signals only (word count, transitions, fillers, specificity/examples, scenario keywords) and never claim to read vocal pitch, eye contact, or body language.
-- **Simulated Bookings, Pricing & Meetups:** Workshop checkouts and pilot passes (`₹99` / `₹149` / `₹249`) do not process real payments. Reaching a city meetup vote threshold signals learner interest only, not a confirmed venue booking.
-- **VR Experiences:** Highlighted purely as a planned, partner-enabled future feature for campus/workshop settings.
-
----
-
-## Optional Future Integrations
-
-See `.env.example` and `src/lib/integrations/providers.ts` for modular adapter boundaries:
-- Real authentication (`AUTH_SECRET`, `AUTH_URL`)
-- Database persistence (`DATABASE_URL`)
-- Server-side AI coaching (`OPENAI_API_KEY` or `GEMINI_API_KEY`, consumed strictly inside `src/app/api/coach/route.ts`)
-- Live payment checkout (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, or `STRIPE_SECRET_KEY`)
-- Email & calendar notifications (`RESEND_API_KEY`, `CALENDAR_PROVIDER_TOKEN`)
+```bash
+npx drizzle-kit push
+```

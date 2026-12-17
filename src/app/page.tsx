@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { INITIAL_MEETUP_PROPOSALS } from "@/data/meetups";
 import { GROWTH_MISSIONS } from "@/data/missions";
-import { PRICING_PLANS } from "@/data/pricing";
+import { CANONICAL_PLANS } from "@/data/pricing";
 import { PRACTICE_SCENARIOS } from "@/data/scenarios";
 import { WORKSHOPS_CATALOG } from "@/data/workshops";
 import { formatCurrencyINR } from "@/lib/utils";
@@ -103,7 +103,7 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-[#4B5A70]">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-[#1C6E7D]" />
-                  Interactive demo runs locally in seconds
+                  AI text &amp; observable voice-delivery coaching
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-[#1C6E7D]" />
@@ -178,9 +178,9 @@ export default function HomePage() {
                   See the actual practice, coaching, and mission experience.
                 </h2>
               </div>
-              <Link href="/auth">
+              <Link href="/auth?mode=register">
                 <Button variant="secondary" size="md">
-                  Try Interactive Demo
+                  Create Free Account
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
@@ -347,7 +347,7 @@ export default function HomePage() {
                 Facilitated sessions & partner-enabled experiences
               </h2>
               <p className="text-sm text-[#4B5A70]">
-                Small-cohort live practice workshops with simulated demo reservations, plus a transparent preview of planned campus VR scenarios.
+                Small-cohort live practice workshops with confirmed group chats, plus a transparent preview of planned campus VR scenarios.
               </p>
             </div>
             <Link href="/app/workshops">
@@ -365,7 +365,7 @@ export default function HomePage() {
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="teal">{ws.format}</Badge>
                     <span className="font-mono-num text-xs font-semibold text-[#122138]">
-                      {formatCurrencyINR(ws.priceINR)} (Demo)
+                      {ws.priceINR === 0 ? "Free" : formatCurrencyINR(ws.priceINR)}
                     </span>
                   </div>
                   <CardTitle className="text-base mt-3">{ws.title}</CardTitle>
@@ -411,24 +411,24 @@ export default function HomePage() {
         <section className="py-16 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
-              <Badge variant="coral">Pilot Demonstration Pricing</Badge>
+              <Badge variant="coral">Memberships &amp; Plans</Badge>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#122138]">
-                Accessible passes built around student sprints
+                Start free, upgrade as your goals grow
               </h2>
               <p className="text-sm text-[#4B5A70]">
-                Proposed pilot pricing for evaluation only. Nothing is charged in demo mode.
+                Clear Free, Student Premium (₹199/month), and Professional Premium (₹399/month) plans with verified checkout.
               </p>
             </div>
             <Link href="/pricing">
               <Button variant="outline">
-                Compare Plans
+                Compare All Features
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {PRICING_PLANS.map((plan) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {CANONICAL_PLANS.map((plan) => (
               <Card
                 key={plan.id}
                 className={
@@ -439,14 +439,16 @@ export default function HomePage() {
               >
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <Badge variant={plan.highlighted ? "coral" : "neutral"}>
-                      {plan.tier}
+                    <Badge variant={plan.priceInr > 0 ? "coral" : "neutral"}>
+                      {plan.priceInr > 0 ? "Premium" : "Free"}
                     </Badge>
-                    <span className="text-xs text-[#69778B]">{plan.durationLabel}</span>
+                    <span className="text-xs text-[#69778B]">
+                      {plan.priceInr === 0 ? "Always free" : "Monthly"}
+                    </span>
                   </div>
                   <CardTitle className="text-lg mt-2">{plan.name}</CardTitle>
                   <p className="font-mono-num text-2xl font-bold text-[#122138] mt-1">
-                    {plan.priceINR === 0 ? "Free" : formatCurrencyINR(plan.priceINR)}
+                    {plan.priceInr === 0 ? "Free" : `${formatCurrencyINR(plan.priceInr)}/mo`}
                   </p>
                 </CardHeader>
                 <CardContent className="text-xs text-[#4B5A70] space-y-3">
@@ -457,7 +459,7 @@ export default function HomePage() {
                       size="sm"
                       className="w-full"
                     >
-                      Select Plan
+                      {plan.priceInr === 0 ? "Start Free" : "View Plan & Upgrade"}
                     </Button>
                   </Link>
                 </CardContent>
@@ -498,9 +500,9 @@ export default function HomePage() {
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/auth">
+              <Link href="/auth?mode=login">
                 <Button variant="outline" size="lg">
-                  Try Interactive Demo
+                  Sign In to Workspace
                   <Sparkles className="h-4 w-4" />
                 </Button>
               </Link>

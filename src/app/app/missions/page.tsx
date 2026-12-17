@@ -72,7 +72,7 @@ export default function MissionsPage() {
     );
   }
 
-  function handleSaveCompletion(e: React.FormEvent) {
+  async function handleSaveCompletion(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedMission) return;
     if (checkedCriteria.length === 0) {
@@ -88,7 +88,7 @@ export default function MissionsPage() {
       return;
     }
 
-    const res = completeMission({
+    const res = await completeMission({
       missionId: selectedMission.id,
       missionTitle: selectedMission.title,
       skillFocus: selectedMission.skillFocus,

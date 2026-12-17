@@ -2,16 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { VerbalRiseLogo } from "@/components/brand/verbalrise-logo";
 import { useApp } from "@/components/providers/app-provider";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/app/practice", label: "Practice" },
+  { href: "/#practice-preview", label: "Practice" },
   { href: "/app/community", label: "Community" },
   { href: "/app/workshops", label: "Workshops" },
   { href: "/for-colleges", label: "For Colleges" },
@@ -19,74 +17,54 @@ const NAV_LINKS = [
 ];
 
 export function PublicHeader() {
-  const pathname = usePathname();
-  const { hydrated, activeWorkspace } = useApp();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!mobileOpen) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setMobileOpen(false);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileOpen]);
+  const { hydrated, session } = useApp();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E6E0D4] bg-[#FAF8F4]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <VerbalRiseLogo />
+    <header className="sticky top-0 z-40 border-b border-[#E6E0D4] bg-[#FAF8F4]/92 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <VerbalRiseLogo href="/" className="shrink-0" />
 
         <nav
-          aria-label="Primary navigation"
           className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#4B5A70]"
+          aria-label="Public navigation"
         >
-          {NAV_LINKS.map((item) => {
-            const active =
-              item.href !== "/#how-it-works" && pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "transition-colors hover:text-[#122138]",
-                  active && "text-[#122138] font-semibold"
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="hover:text-[#122138] transition-colors whitespace-nowrap"
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-3">
-          {hydrated && activeWorkspace ? (
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
+          {hydrated && session ? (
             <>
               <Link
-                href="/auth"
-                className="text-sm font-medium text-[#4B5A70] hover:text-[#122138] px-2 py-1"
+                href="/app/settings"
+                className="text-xs font-medium text-[#4B5A70] hover:text-[#122138] px-2"
               >
-                Switch Profile
+                {session.displayName} ({session.planName})
               </Link>
               <Link href="/app/dashboard">
-                <Button variant="primary" size="md">
+                <Button variant="primary" size="sm">
                   Open Dashboard
-                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             </>
           ) : (
             <>
-              <Link
-                href="/auth"
-                className="text-sm font-medium text-[#122138] hover:text-[#1C6E7D] px-3 py-2 rounded-xl"
-              >
-                Sign In
+              <Link href="/auth?mode=login">
+                <Button variant="ghost" size="sm">
+                  Sign In
+                </Button>
               </Link>
-              <Link href="/onboarding">
-                <Button variant="primary" size="md">
+              <Link href="/auth?mode=register">
+                <Button variant="primary" size="sm">
                   Start Growing
-                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             </>
@@ -95,46 +73,51 @@ export function PublicHeader() {
 
         <button
           type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
+          className="lg:hidden rounded-lg p-2 text-[#122138] hover:bg-[#EFECE5]"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#D3CAB9] bg-white text-[#122138] cursor-pointer"
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen((v) => !v)}
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {mobileOpen ? (
-        <div className="lg:hidden border-t border-[#E6E0D4] bg-white px-4 py-4 space-y-3">
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#122138] hover:bg-[#FAF8F4]"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="pt-2 border-t border-[#E6E0D4] flex flex-col gap-2">
-            <Link href="/auth" onClick={() => setMobileOpen(false)}>
-              <Button variant="outline" className="w-full">
-                {hydrated && activeWorkspace ? "Switch Local Profile" : "Sign In / Try Demo"}
-              </Button>
-            </Link>
+      {mobileOpen && (
+        <div className="lg:hidden border-t border-[#E6E0D4] bg-[#FAF8F4] px-4 py-4 space-y-2">
+          {NAV_LINKS.map((item) => (
             <Link
-              href={hydrated && activeWorkspace ? "/app/dashboard" : "/onboarding"}
+              key={item.href}
+              href={item.href}
               onClick={() => setMobileOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm font-medium text-[#122138] hover:bg-[#EFECE5]"
             >
-              <Button variant="primary" className="w-full">
-                {hydrated && activeWorkspace ? "Open Dashboard" : "Start Growing"}
-              </Button>
+              {item.label}
             </Link>
+          ))}
+          <div className="pt-2 border-t border-[#E6E0D4] flex flex-col gap-2">
+            {hydrated && session ? (
+              <Link href="/app/dashboard" onClick={() => setMobileOpen(false)}>
+                <Button variant="primary" className="w-full">
+                  Open Dashboard ({session.displayName})
+                </Button>
+              </Link>
+            ) : (
+              <>
+                <Link href="/auth?mode=login" onClick={() => setMobileOpen(false)}>
+                  <Button variant="outline" className="w-full">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link href="/auth?mode=register" onClick={() => setMobileOpen(false)}>
+                  <Button variant="primary" className="w-full">
+                    Start Growing
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
-      ) : null}
+      )}
     </header>
   );
 }

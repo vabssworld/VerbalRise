@@ -25,16 +25,16 @@ const FAQ_ITEMS = [
     a: "Watching tips rarely changes how you feel when a professor or interviewer puts you on the spot. VerbalRise pairs active multi-turn scenario practice with structured text feedback, real-world everyday missions, and city-based peer circles.",
   },
   {
-    q: "How does coaching feedback work in this prototype?",
-    a: "When no external AI key is configured on the server, VerbalRise runs a transparent rule-based coaching engine that analyses response length, structural transitions, hedging expressions, scenario relevance, and concrete examples. It never claims to read body language or voice pitch from text alone.",
+    q: "How does AI coaching & voice delivery feedback work?",
+    a: "VerbalRise combines multi-turn conversation coaching with Web Audio acoustic delivery telemetry and AI evaluation (when configured). It measures observable speaking characteristics like pace (WPM), pauses, filler words, vocal volume consistency, pitch variation, structure, and relevance — never claiming psychological diagnosis or voiceprint identity.",
   },
   {
-    q: "Are the meetups and workshops real live events right now?",
-    a: "In this MVP, city meetups use a demand-validation voting system (starting with Bengaluru) to gauge local interest before venues are locked, and workshop bookings run in a clearly labelled simulated demo mode with zero payments charged.",
+    q: "How do meetups, workshops, and automatic group chats work?",
+    a: "You can discover workshops and meetups across Indian cities with real-time seat limits and optional near-me sorting. Once you confirm an event or workshop booking, you are automatically added to that event's private cohort group chat.",
   },
   {
-    q: "Where is my onboarding plan and practice progress stored?",
-    a: "Everything in this demo is stored locally in your browser's storage so you can refresh, test scenarios, export JSON progress, or reset at any time without creating an external account.",
+    q: "How is my personal data and voice audio protected?",
+    a: "Every user creates a private, password-hashed verified account. Your email, contact number, AI feedback, and voice recordings are strictly isolated to your account and never exposed in community feeds or cohort chats. You can delete stored audio or export/delete your account anytime in Settings.",
   },
   {
     q: "Can colleges pilot VerbalRise for student cohorts?",

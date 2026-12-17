@@ -20,7 +20,7 @@ import { calculateProgressInsights } from "@/lib/progress/insights";
 import { formatMinutes, formatShortDate } from "@/lib/utils";
 
 export default function ProgressPage() {
-  const { activeWorkspace } = useApp();
+  const { activeWorkspace, voiceAnalyses } = useApp();
   if (!activeWorkspace) return null;
 
   const insights = calculateProgressInsights(activeWorkspace);
@@ -334,6 +334,51 @@ export default function ProgressPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Saved Voice Delivery Progression */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            AI Voice Delivery History ({voiceAnalyses.length})
+          </CardTitle>
+          <CardDescription>
+            Observable pace, filler count, volume consistency, and repeat-attempt comparison scores.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {voiceAnalyses.length === 0 ? (
+            <p className="text-xs text-[#4B5A70]">
+              Record a spoken practice attempt inside the Practice Arena to start tracking your vocal delivery progression.
+            </p>
+          ) : (
+            voiceAnalyses.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-xl border border-[#E6E0D4] bg-[#FAF8F4] p-3.5 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-[#122138]">
+                    {item.scenarioId} · Attempt #{item.attemptNumber}
+                  </p>
+                  <p className="text-xs text-[#4B5A70]">
+                    {item.acousticTelemetry.wordsPerMinute} WPM ·{" "}
+                    {item.acousticTelemetry.fillerCount} fillers ·{" "}
+                    {item.durationSeconds}s · {formatShortDate(item.createdAt)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  {item.hasStoredAudio && (
+                    <audio controls src={`/api/voice/${item.id}/audio`} className="h-8" />
+                  )}
+                  <Badge variant="teal" className="font-mono-num">
+                    {item.overallScore}/100
+                  </Badge>
+                </div>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

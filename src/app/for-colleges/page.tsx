@@ -18,7 +18,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select, Textarea } from "@/components/ui/input";
-import { formatShortDate } from "@/lib/utils";
 
 const enquirySchema = z.object({
   institutionName: z.string().trim().min(3, "Enter the institution name."),
@@ -64,7 +63,7 @@ const INSTITUTIONAL_MODULES = [
 ];
 
 export default function ForCollegesPage() {
-  const { store, submitCollegeEnquiry } = useApp();
+  const { submitCollegeEnquiry } = useApp();
 
   const [institutionName, setInstitutionName] = React.useState("");
   const [contactPerson, setContactPerson] = React.useState("");
@@ -78,7 +77,7 @@ export default function ForCollegesPage() {
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [submittedConfirmation, setSubmittedConfirmation] = React.useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const result = enquirySchema.safeParse({
       institutionName,
@@ -101,7 +100,11 @@ export default function ForCollegesPage() {
     }
 
     setErrors({});
-    submitCollegeEnquiry(result.data);
+    const saved = await submitCollegeEnquiry(result.data);
+    if (!saved.ok) {
+      setErrors({ form: saved.error ?? "Unable to submit enquiry." });
+      return;
+    }
     setSubmittedConfirmation(true);
     setInstitutionName("");
     setContactPerson("");
@@ -167,7 +170,7 @@ export default function ForCollegesPage() {
                   <div className="rounded-2xl border border-[#C4E3D4] bg-[#ECF6F1] p-5 space-y-3 mb-5">
                     <div className="flex items-center gap-2 text-[#1E5C44] font-semibold text-sm">
                       <CheckCircle2 className="h-5 w-5" />
-                      <span>Enquiry saved locally for pilot demonstration</span>
+                      <span>Partnership enquiry logged securely</span>
                     </div>
                     <p className="text-xs text-[#1E5C44] leading-relaxed">
                       Thank you — your institutional details have been recorded locally below. In production, this routes directly to the VerbalRise campus partnerships team.
@@ -325,36 +328,11 @@ export default function ForCollegesPage() {
               </CardContent>
             </Card>
 
-            {store.collegeEnquiries.length > 0 ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">
-                    Locally Saved Enquiries ({store.collegeEnquiries.length})
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {store.collegeEnquiries.map((item) => (
-                    <div
-                      key={item.id}
-                      className="rounded-xl border border-[#E6E0D4] bg-[#FAF8F4] p-3.5 text-xs space-y-1"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold text-[#122138]">
-                          {item.institutionName} ({item.city})
-                        </p>
-                        <Badge variant="success">Saved Locally</Badge>
-                      </div>
-                      <p className="text-[#4B5A70]">
-                        {item.contactPerson} • {item.workEmail} • {item.studentCount}
-                      </p>
-                      <p className="text-[#69778B]">
-                        {item.programmeInterest} • {formatShortDate(item.submittedAt)}
-                      </p>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            ) : null}
+            <Card>
+              <CardContent className="p-5 text-xs text-[#4B5A70]">
+                Institutional submissions are transmitted securely to our campus partnership review queue and kept private (never displayed publicly to other visitors).
+              </CardContent>
+            </Card>
           </div>
         </div>
       </main>

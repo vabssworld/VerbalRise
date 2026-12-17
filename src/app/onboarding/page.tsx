@@ -130,7 +130,7 @@ function OnboardingWizard({ initialProfile }: { initialProfile: UserProfile | nu
     setStep((s) => Math.max(1, s - 1));
   }
 
-  function handleFinish(e: React.FormEvent) {
+  async function handleFinish(e: React.FormEvent) {
     e.preventDefault();
     if (step < TOTAL_STEPS) {
       handleNext();
@@ -154,8 +154,10 @@ function OnboardingWizard({ initialProfile }: { initialProfile: UserProfile | nu
       completedAt: new Date().toISOString(),
     };
 
-    submitOnboarding(answers);
-    setCompleted(true);
+    const ok = await submitOnboarding(answers);
+    if (ok) {
+      setCompleted(true);
+    }
   }
 
   const generatedPlan = activeWorkspace?.growthPlan;
@@ -694,7 +696,7 @@ function OnboardingWizard({ initialProfile }: { initialProfile: UserProfile | nu
                   href="/auth"
                   className="text-xs font-medium text-[#4B5A70] hover:text-[#122138]"
                 >
-                  Already have a local profile? Sign in
+                  Already have an account? Sign in
                 </Link>
               )}
 
